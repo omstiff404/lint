@@ -1,0 +1,35 @@
+name: Build APK
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip otomatis
+        run: |
+          shopt -s nullglob
+          zips=(*.zip)
+          if [ ${#zips[@]} -gt 1 ]; then
+            echo "Ada lebih dari satu file zip, sisakan yang terbaru saja"; exit 1
+          fi
+          mkdir proyek
+          if [ ${#zips[@]} -eq 1 ]; then
+            unzip -q "${zips[0]}" -d proyek
+          else
+            cp -r app build.gradle settings.gradle proyek/
+          fi
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build
+        run: gradle -p proyek :app:assembleDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MintLauncher-apk
+          path: proyek/app/build/outputs/apk/debug/*.apk
