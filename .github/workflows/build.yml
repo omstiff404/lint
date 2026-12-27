@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -33,3 +35,10 @@ jobs:
         with:
           name: MintLauncher-apk
           path: proyek/app/build/outputs/apk/debug/*.apk
+      - name: Buat Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp proyek/app/build/outputs/apk/debug/app-debug.apk MintLauncher.apk
+          gh release create "v${{ github.run_number }}" MintLauncher.apk \
+            --target "${{ github.sha }}" --title "Mint Launcher build ${{ github.run_number }}" --notes "Build otomatis"
